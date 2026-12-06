@@ -24,13 +24,18 @@ def hypot(a, b):
     return math.hypot(require_number(a), require_number(b))
 
 def _display(value):
-    # Match how Vertex already shows a value on its own: strings and stuff 
+    # Match how Vertex already shows a value on its own: strings and stuff
     from evaluator import vertex_repr
     if type(value) is str:
         return value
+    if type(value) is bool:
+        return "true" if value else "false"
+    if value is None:
+        return "null"
     if type(value) is list or type(value) is dict:
         return vertex_repr(value)
     return str(value)
+
 
 
 def pretty_print(first, second):
