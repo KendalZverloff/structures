@@ -1,0 +1,54 @@
+#READ ME
+Project submission — Kendal Zverloff
+
+## Tests
+
+The tests live in `test_print_functions.py` in the `code` folder, alongside `runner.py` and `native_functions.py`. There are 14 `unittest` tests in three classes. All 14 pass.
+
+| Test class | Tests | What it covers | Expected result |
+| --- | --- | --- | --- |
+| `PrettyPrintTests` | 6 | One expression per line with a single blank line after the whole call; strings printed bare; lists and dicts rendered with `vertex_repr`; nested lists; numbers and booleans in Vertex spelling (`true`, `false`, `null`) | 6 pass |
+| `UglyPrintTests` | 6 | Text preserved in order; all spaces and tabs removed; output is two lines; empty input gives one blank line; the whole string can land on one line; the split point is random (seeded in `setUp` so it is repeatable) | 6 pass |
+| `RegistryTests` | 2 | Both names are present in `NATIVE_FUNCTIONS`, and each entry points at the right function object | 2 pass |
+
+Expected console output:
+
+    Ran 14 tests in 0.139s
+
+    OK
+
+## Instructions
+
+1. Open a terminal in the chapter's `code` folder:
+
+        cd chapter-13-native-functions-and-modules\code
+
+   Every source file — `runner.py`, `native_functions.py`, `evaluator.py` — sits in this folder, and the tests import it by bare module name, so the working directory matters.
+
+2. Run the tests:
+
+        python -m unittest test_print_functions -v
+
+   `-v` lists every test by name and prints `OK` at the end. To run one class only:
+
+        python -m unittest test_print_functions.PrettyPrintTests -v
+
+3. Optional: run the same tests from the VS Code Testing sidebar (flask icon). The play buttons handle paths for you, which avoids the "wrong folder" import error.
+
+4. Optional: run the demo program, which sends a handful of expressions through both functions:
+
+        python runner.py print-demo.v
+
+
+## Explanation
+
+I added two native functions to the Vertex interpreter, `io.prettyPrint` and `io.uglyPrint`, and registered both in the `NATIVE_FUNCTIONS` dictionary in `native_functions.py`. `pretty_print` writes each expression in the call on its own line and then one blank line after the call, so a sequence of calls reads as separate blocks. `ugly_print` concatenates all its expressions, strips spaces and tabs, then cuts the result at a random point and prints it as two lines; empty input prints a single blank line.
+
+Both functions delegate value rendering to one helper, `_display(value)`. That helper returns strings unchanged, maps booleans to `true`/`false` and `None` to `null`, sends lists and dicts through the interpreter's own `vertex_repr`, and falls back to `str()` only for plain numbers.
+
+Design decisions worth calling out:
+
+- **Route every non-string value through the language's display function.** The first version used `str()` as the fallback, which printed Python's `True`, `False` and `None` instead of Vertex's `true`, `false` and `null`. Delegating to the interpreter's own display rules makes `prettyPrint` agree with Vertex's built-in `print`, which is the behaviour a user expects.
+- **Check `bool` before numbers.** In Python, `True` is an `int`, so a numeric branch placed first would swallow booleans and print them as `1` and `0`.
+- **Keep the native functions thin.** `pretty_print` and `ugly_print` only handle layout and splitting; all formatting lives in `_display`, so the two functions cannot drift apart in how they render a value.
+- **Seed `random` in the tests.** `ugly_print` is deliberately random, so `UglyPrintTests.setUp` reseeds the generator. That makes the split point deterministic and lets the random behaviour be asserted exactly, instead of writing a test that only sometimes passes.
